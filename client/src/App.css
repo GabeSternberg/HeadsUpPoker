@@ -2314,6 +2314,7 @@ body:has(.mobile-ui) h1 {
 .app-tabs .btn { padding: 10px 26px; background: transparent; color: var(--muted); border-radius: 999px; }
 .app-tabs .btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 .app-tabs .btn.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(31, 157, 90, 0.35); }
+@media (max-width: 480px) { .app-tabs { max-width: calc(100% - 16px); } .app-tabs .btn { padding: 10px 14px; font-size: 0.88rem; white-space: nowrap; } }
 .heads-up-controls { width: 100%; max-width: 850px; margin: 12px auto; padding: 16px; box-sizing: border-box; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .heads-up-controls summary { cursor: pointer; padding: 8px 0; font-weight: 700; }
 .heads-up-controls input { margin: 8px; padding: 10px 12px; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-sunken); color: var(--text); }

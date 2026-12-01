@@ -9,6 +9,7 @@ import cors from 'cors';
 import fs from 'fs';
 
 import { setupSocketHandlers } from './socketHandler';
+import { setupOtherGames } from './otherGames';
 import { initCSV, CSV_PATH } from './statsLogger';
 import { initClassifierCSV, CLASSIFIER_CSV_PATH } from './classifierLogger';
 
@@ -35,6 +36,7 @@ const io = new Server(httpServer, {
 initCSV();
 initClassifierCSV();
 setupSocketHandlers(io);
+setupOtherGames(io);
 
 app.get('/', (_req, res) => {
   res.send('Heads-Up Poker Server is running');

@@ -1,6 +1,6 @@
 # Poker Tables
 
-React/Vite client and an authoritative Node/Socket.IO poker server. Supports concurrent independent heads-up, multi-handed (9-seat or Unlimited tables), and virtual-card tables.
+React/Vite client and an authoritative Node/Socket.IO poker server. Supports concurrent independent heads-up, multi-handed (9-seat or Unlimited tables), and virtual-card tables, plus an **Other games** tab with Scrabble rooms.
 
 ## Run locally
 
@@ -56,6 +56,28 @@ For Multiplayer, create a game, share its invite link or six-character code, and
 - The table shows the main pot and every numbered side pot, including each amount and eligible-player count. Unmatched wagers are separate. At showdown, each pot shows its winners and payouts, and the breakdown stays visible until the next deal. Folded contributions remain in their correct pot rather than creating extra side pots.
 - Private cards stay hidden from other players and spectators, except non-folded hands at showdown.
 
+## Other games
+
+The **Other games** tab hosts rooms for non-poker games. They run on their own Socket.IO namespace (`/games`) and never touch poker tables. Scrabble is the first game.
+
+- Enter your name, choose a game and challenge mode, and select **Create room**. Share the six-character code or use **Copy invite link**; a `?room=CODE` link opens this tab with the code filled in. Rooms with someone online are listed under Open rooms.
+- The first four people to join are players; anyone else watches. In the lobby, members can switch between playing and watching while player seats are free. The host picks the challenge mode and starts the game once 2–4 connected players are in.
+- Players can't leave mid-game; the host can **End game** to return everyone to the lobby. If the host goes offline, any connected player can use the host controls and becomes host.
+- As with poker tables, reconnect credentials live in sessionStorage and rooms live in server memory. A room expires 24 hours after its last update once nobody is online.
+
+### Scrabble rules
+
+Standard English Scrabble: a 15×15 board with the usual premium squares, 100 tiles including 2 blanks, and racks of 7.
+
+- **Turn order:** each player draws a tile and the letter nearest A goes first; a blank beats everything and ties redraw. Play then follows seating order.
+- **Placement:** the first word covers the centre star with at least two tiles. Every play is one unbroken line in a single row or column and, after the first, connects to tiles on the board.
+- **Scoring:** letter premiums apply before word premiums, and only under newly placed tiles. Every cross word formed also scores. Blanks score 0 and keep their chosen letter. Using all seven tiles adds 50.
+- **Exchanges and passes:** exchange 1–7 tiles only while at least 7 remain in the bag. Passing is always allowed.
+- **Challenges:** every word is accepted when played. After a play, any other player can press **Challenge** until the next player plays, exchanges or passes. Challenges always succeed: the tiles go back to the player's rack and the tiles they drew go back to the bag. In **Casual** mode the player redoes the turn. In **Hard** mode they lose the turn, which counts as a scoreless turn.
+- **End of game:** the game ends when a player uses their last tile with the bag empty, or after six scoreless turns in a row. Each player subtracts their unplayed tile values; a player who went out adds everyone else's. A game-ending play can still be challenged. A tie goes to the higher score before these adjustments.
+
+To place tiles, tap a rack tile and then a square, drag tiles, or click a square and type. Click the square again or press Space to switch between across and down. Shift+letter uses a blank, Backspace takes back the last tile, Enter plays and Escape recalls everything. A live preview shows the words and score before you play, and you can arrange tiles while waiting for your turn.
+
 ## Validation
 
 ```sh
@@ -65,6 +87,8 @@ npm test --prefix server
 ```
 
 Tests require both packages' dependencies installed. Socket tests open a local loopback listener. Coverage includes table isolation, host permissions, seat approvals, deferred top-ups, reconnect credentials, malformed requests, card privacy, two-player blind order in multi-handed games, and chip conservation with unequal multiway all-ins.
+
+The Scrabble suite checks the tile set and board layout, turn-order draws, placement rules, premium and cross-word scoring, blanks, bingos, exchanges, casual and hard challenges, end-of-game adjustments and tie-breaks, tile conservation across seeded games, and room flows over sockets (private racks, spectators, reconnects, host takeover).
 
 The nine-handed suite checks every dealer position and street, the big blind's option, short blinds, individual and cumulative short all-ins, reopening thresholds, uncalled refunds, automatic all-in runouts, exact main/side-pot payouts, odd-chip splits clockwise from the dealer, fractional wagers, bust-out blind progression, and hand-ranking tie breakers. It also runs 3,000 seeded nine-player games against a separate payout calculation and exercises a full nine-client game through reconnects, a mid-hand kick, deferred chip changes, and the next hand.
 

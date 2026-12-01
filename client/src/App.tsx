@@ -7,6 +7,7 @@ import Game from './components/Game';
 import VirtualCards from './components/VirtualCards';
 import HeadsUpControls from './components/HeadsUpControls';
 import AmountDisplaySettings, { AmountDisplayProvider, AmountPreferencesProvider } from './components/AmountDisplay';
+import OtherGames from './components/OtherGames';
 
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:3001';
@@ -294,18 +295,26 @@ function PokerSession({ classic }: { classic: boolean }) {
   );
 }
 
+type Tab = 'headsup' | 'multiplayer' | 'games';
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'headsup', label: 'Heads-up' },
+  { id: 'multiplayer', label: 'Multiplayer' },
+  { id: 'games', label: 'Other games' },
+];
+
 function App() {
-  const invited = new URLSearchParams(location.search).has('table');
-  const [tab, setTab] = useState<'headsup' | 'multiplayer'>(invited ? 'multiplayer' : 'headsup');
-  const [visited, setVisited] = useState({ headsup: !invited, multiplayer: invited });
-  const switchTab = (next: 'headsup' | 'multiplayer') => { setTab(next); setVisited(previous => ({ ...previous, [next]: true })); };
+  const params = new URLSearchParams(location.search);
+  const initial: Tab = params.has('room') ? 'games' : params.has('table') ? 'multiplayer' : 'headsup';
+  const [tab, setTab] = useState<Tab>(initial);
+  const [visited, setVisited] = useState<Record<Tab, boolean>>({ headsup: false, multiplayer: false, games: false, [initial]: true });
+  const switchTab = (next: Tab) => { setTab(next); setVisited(previous => ({ ...previous, [next]: true })); };
   return <AmountPreferencesProvider>
     <nav className="app-tabs" aria-label="Game tabs">
-      <button className={`btn ${tab === 'headsup' ? 'active' : ''}`} aria-pressed={tab === 'headsup'} onClick={() => switchTab('headsup')}>Heads-up</button>
-      <button className={`btn ${tab === 'multiplayer' ? 'active' : ''}`} aria-pressed={tab === 'multiplayer'} onClick={() => switchTab('multiplayer')}>Multiplayer</button>
+      {TABS.map(t => <button key={t.id} className={`btn ${tab === t.id ? 'active' : ''}`} aria-pressed={tab === t.id} onClick={() => switchTab(t.id)}>{t.label}</button>)}
     </nav>
     <div hidden={tab !== 'headsup'}>{visited.headsup && <PokerSession classic />}</div>
     <div hidden={tab !== 'multiplayer'}>{visited.multiplayer && <PokerSession classic={false} />}</div>
+    <div hidden={tab !== 'games'}>{visited.games && <OtherGames />}</div>
   </AmountPreferencesProvider>;
 }
 
